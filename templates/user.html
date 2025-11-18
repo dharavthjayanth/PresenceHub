@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>User Dashboard</h2>
+<p class="hint">Select your room and describe what you are going to learn today.</p>
+
+<form method="POST">
+
+  <label>Select Room</label>
+  <select name="room" required>
+    {% for r in rooms %}
+    <option value="{{r}}">{{r}}</option>
+    {% endfor %}
+  </select>
+
+  <label>What will you learn today?</label>
+  <textarea
+    name="learning_text"
+    placeholder="Example: ‘Revise Python loops and solve 5 practice problems.’"
+  ></textarea>
+
+  <!-- Hidden fields for location -->
+  <input type="hidden" id="lat" name="lat">
+  <input type="hidden" id="lon" name="lon">
+
+  <button type="submit">Mark Attendance</button>
+</form>
+
+<p class="hint">
+  If your browser asks for location permission, please allow it so we can verify that you are at the training location.
+</p>
+
+<br>
+<a href="{{ url_for('logout') }}">Logout</a>
+
+<script>
+  function setLocation(lat, lon) {
+    const latField = document.getElementById("lat");
+    const lonField = document.getElementById("lon");
+    if (latField && lonField) {
+      latField.value = lat;
+      lonField.value = lon;
+    }
+  }
+
+  function requestLocation() {
+    if (!navigator.geolocation) {
+      console.log("Geolocation not supported by this browser.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        console.log("Location:", lat, lon);
+        setLocation(lat, lon);
+      },
+      function (err) {
+        console.log("Location error:", err.message);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    requestLocation();
+  });
+</script>
+
+{% endblock %}

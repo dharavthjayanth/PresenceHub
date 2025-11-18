@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<div style="display:flex; gap:16px; margin-top:8px; margin-bottom:12px; flex-wrap:wrap;">
+  <div style="flex:1; min-width:140px; background:#26253a; padding:10px 12px; border-radius:10px;">
+    <div class="hint">Total Users</div>
+    <div style="font-size:20px; font-weight:600; margin-top:4px;">{{ total_users }}</div>
+  </div>
+
+  <div style="flex:1; min-width:140px; background:#26253a; padding:10px 12px; border-radius:10px;">
+    <div class="hint">Present Today</div>
+    <div style="font-size:20px; font-weight:600; margin-top:4px;">{{ total_present_today }}</div>
+  </div>
+
+  <div style="flex:1; min-width:200px; background:#26253a; padding:10px 12px; border-radius:10px;">
+    <div class="hint">Room-wise Today</div>
+    <ul style="margin-top:6px; padding-left:16px; font-size:12px;">
+      {% for r in rooms %}
+      <li>{{ r }} : {{ room_counts[r] }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<hr style="border-color:#343452; margin: 12px 0;">
+
+<h3>AI Insights (Gemini)</h3>
+
+<form method="POST" action="{{ url_for('admin_dashboard') }}">
+  <label for="ai_question">Ask AI about attendance / learning data:</label>
+  <textarea
+    id="ai_question"
+    name="ai_question"
+    placeholder="Example: ‘Summarize what students are learning this week and highlight any unusual locations or low attendance patterns.’"
+  ></textarea>
+  <button type="submit">Ask Gemini</button>
+</form>
+
+{% if ai_answer %}
+<div style="margin-top: 10px; background:#1e1d30; padding:10px; border-radius:8px; border:1px solid #3f4070;">
+  <b>AI Response:</b><br><br>
+  <pre style="white-space:pre-wrap; font-size:12px; color:#d0d3e2;">{{ ai_answer }}</pre>
+</div>
+{% endif %}
+
+<hr style="border-color:#343452; margin: 14px 0;">
+
+<h3>Download Attendance (CSV)</h3>
+
+<form action="{{ url_for('admin_download') }}" method="post" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+  <div style="flex:1; min-width:150px;">
+    <label for="from_date">From Date</label>
+    <input type="date" id="from_date" name="from_date" required>
+  </div>
+
+  <div style="flex:1; min-width:150px;">
+    <label for="to_date">To Date</label>
+    <input type="date" id="to_date" name="to_date" required>
+  </div>
+
+  <div>
+    <button type="submit">Download CSV</button>
+  </div>
+</form>
+
+<hr style="border-color:#343452; margin: 14px 0;">
+
+<h3>All Attendance</h3>
+
+<table>
+  <tr>
+    <th>User</th>
+    <th>Room</th>
+    <th>Learning</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Latitude</th>
+    <th>Longitude</th>
+    <th>Map</th>
+    <th>IP</th>
+  </tr>
+
+  {% for a in attendance %}
+  <tr>
+    <td>{{ a.user.name }} ({{ a.user.user_id }})</td>
+    <td>{{ a.room }}</td>
+    <td>{{ a.learning_text }}</td>
+    <td>{{ a.att_date }}</td>
+    <td>{{ a.timestamp.time() }}</td>
+    <td>{{ a.latitude }}</td>
+    <td>{{ a.longitude }}</td>
+    <td>
+      {% if a.latitude and a.longitude %}
+      <a href="https://www.google.com/maps?q={{ a.latitude }},{{ a.longitude }}" target="_blank">
+        View
+      </a>
+      {% else %}
+        -
+      {% endif %}
+    </td>
+    <td>{{ a.ip_address }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<br>
+<a href="{{ url_for('logout') }}">Logout</a>
+
+{% endblock %}

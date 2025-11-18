@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="margin-bottom: 10px;">Login / Register</h2>
+<p class="hint">Use your user ID and password. New users can self-register.</p>
+
+<form method="POST">
+
+  <label>User ID</label>
+  <input name="user_id" required />
+
+  <label>Password</label>
+  <input name="password" type="password" required />
+
+  <label style="margin-top: 10px;">
+    <input type="checkbox" name="is_new"> I am a new user
+  </label>
+
+  <label>Full Name (for new users)</label>
+  <input name="name" placeholder="Only needed if you are new">
+
+  <label>Login As:</label>
+  <select name="role">
+    <option value="user">User</option>
+    <option value="admin">Admin</option>
+  </select>
+
+  <button type="submit">Continue</button>
+</form>
+
+{% endblock %}
